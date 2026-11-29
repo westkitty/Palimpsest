@@ -4,13 +4,20 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {restoreWartimeFolios} from '../production/atmosphere/restore-f05-f08.mjs';
+import {restageF05} from '../production/atmosphere/f05-foundry-restaging.mjs';
+import {F05_CENTER,f05FoundryCue,mountCenteredF05} from '../src/vnext/proof/f05FoundrySequence.mjs';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {f08Cue,f08ThresholdCue} from '../src/vnext/f08Motion.ts';
 
 const source=gunzipSync(readFileSync(new URL('../production/atmosphere/baseline/encore.html.gz',import.meta.url))).toString();
-const release=restoreWartimeFolios(source);
+let release=restoreWartimeFolios(source);
+restageF05((a,b)=>{
+  assert.equal(release.split(a).length,2,'one authored F05 production binding');
+  release=release.replace(a,()=>b);
+});
 const f05=release.slice(release.indexOf('function V2(A)'),release.indexOf('function E2(A)'));
 
-test('F05 production retains the authored left-hand station, authored pivot track, and factory routines',()=>{
+test('F05 relocates the complete native construction stage without changing authored pivots or jobs',()=>{
   const scene=readFileSync(new URL('../src/vnext/proof/assets/palimpsest-f05.glb',import.meta.url));
   const gltf=JSON.parse(scene.subarray(20,20+scene.readUInt32LE(12)));
   const nodes=gltf.nodes;
@@ -28,32 +35,100 @@ test('F05 production retains the authored left-hand station, authored pivot trac
   assert.ok(release.includes('Station offcut, local paper only'));
 });
 
-test('both real opaque F05 segments stay outside the globe at every sampled assembly step',()=>{
+test('F05 B steps hand one batch from living planet to drained husk and only then the orbit',()=>{
+  const manual=[0,1,2,3,4].map(i=>f05FoundryCue(i,false,0,9,false));
+  assert.deepEqual(manual.map(x=>x.phase),['living','intake','drawdown','extrusion','bound']);
+  assert.deepEqual(manual.map(x=>+x.drain.toFixed(2)),[0,.21,.63,.92,1]);
+  assert.deepEqual(manual.map(x=>x.assembly),[0,0,0,0,1]);
+  const trace=Array.from({length:681},(_,i)=>f05FoundryCue(0,true,i*.013,0,false));
+  assert.deepEqual([...new Set(trace.map(s=>s.phase))],['intake','drawdown','extrusion','dispatch','binding','bound']);
+  assert.ok(trace.every((c,i)=>!i||c.drain+1e-10>=trace[i-1].drain),'replay never adds life back');
+  assert.ok(trace.every(c=>c.assembly===0||c.shipment>.99),'pre-assembly requires physical shipment');
+  assert.equal(f05FoundryCue(2,true,99,4,false).phase,'drawdown','A cannot bypass manual B');
+  for(let i=1;i<=4;i++)assert.deepEqual(f05FoundryCue(i,false,0,0,true),manual[i]);
+});
+
+test('F05 actual native mesh construction, color and center own both leaves',async()=>{
+  const b=readFileSync(new URL('../src/vnext/proof/assets/palimpsest-f05.glb',import.meta.url));
+  const native=(await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'')).scene;
+  const stage=mountCenteredF05({Group:THREE.Group,Mesh:THREE.Mesh,Box:THREE.BoxGeometry,Octahedron:THREE.OctahedronGeometry,
+    Standard:THREE.MeshStandardMaterial,Color:THREE.Color,Vector3:THREE.Vector3},native,F05_CENTER);
+  const clean=(name)=>name.replace(/[^a-zA-Z0-9]/g,'').toLowerCase();
+  const find=(str)=>{let hit;native.traverse(n=>{if(clean(n.name).startsWith(str))hit??=n;});return hit;};
+  const orbit=find('aaplanetorbitalcomparisonpivot');
+  const planet=find('afallenstarprimelivingsurface');
+  const color=planet.children[0].material.color;
+  const first=stage.update(f05FoundryCue(0,false,0,0,true),orbit,null,true);
+  const green=color.clone();
+  assert.deepEqual(planet.position.toArray(),F05_CENTER);
+  assert.equal(planet.scale.x,1.30);
+  assert.equal(find('gorevault044source').parent,stage.folder);
+  assert.equal(find('ringthroat029source').parent,stage.folder);
+  assert.ok(first.stations[0][0]<-2.5&&first.stations[3][0]>2.5);
+  const mid=stage.update(f05FoundryCue(3,false,0,0,true),orbit,null,true);
+  assert.ok(!color.equals(green));assert.equal(mid.spent,false);
+  const finished=stage.update(f05FoundryCue(4,false,0,0,true),orbit,null,true);
+  assert.equal(finished.spent,true);assert.equal(finished.crystalCount,22);
+  assert.equal(orbit.scale.x,1.22);
+});
+
+test('actual amplified ring faces cannot cut the enlarged native world before or after assembly',async()=>{
   const assemble=Function('x','aA','qP','oD','W','iA',f05+'\nreturn V2;')(
     THREE.Group,THREE.MeshStandardMaterial,THREE.Shape,THREE.ExtrudeGeometry,THREE.Mesh,THREE.MathUtils,
   );
-  const asset=new THREE.Group();
-  const orbit=new THREE.Group();orbit.position.set(-3.25,1.38,-.36);orbit.rotation.set(-.14,.22,.23);
-  asset.add(orbit);
+  const bytes=readFileSync(new URL('../src/vnext/proof/assets/palimpsest-f05.glb',import.meta.url));
+  const glb=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+  const asset=glb.scene;asset.scale.set(.89,.96,1.035);asset.position.y=.07;
+  const centered=mountCenteredF05({Group:THREE.Group,Mesh:THREE.Mesh,Box:THREE.BoxGeometry,Octahedron:THREE.OctahedronGeometry,
+    Standard:THREE.MeshStandardMaterial,Color:THREE.Color,Vector3:THREE.Vector3},asset,F05_CENTER);
+  const clean=(name)=>name.replace(/[^a-zA-Z0-9]/g,'').toLowerCase();
+  const orbit=asset.children.find(n=>clean(n.name).startsWith('aaplanetorbitalcomparisonpivot'));
+  const globe=asset.children.find(n=>clean(n.name).startsWith('afallenstarprimeafterconquest'));
+  const finalRing=orbit.children.find(n=>clean(n.name).startsWith('aaphysicalopaquecrimsonglassironbloodring'));
+  const assertOpaque=m=>{assert.equal(m.transparent,false);assert.equal(m.opacity,1);};
   const result=assemble(asset);
-  const pos=new THREE.Vector3(), center=orbit.position;
-  let clearance=Infinity, earlier=Infinity;
+  const point=new THREE.Vector3(),center=new THREE.Vector3(),triangle=new THREE.Triangle();
+  let radius=0,minSplit=Infinity,minNative=Infinity,earlier=Infinity;
+  asset.updateMatrixWorld(true);globe.getWorldPosition(center);
+  globe.traverse(mesh=>{
+    if(!mesh.isMesh)return;
+    const positions=mesh.geometry.getAttribute('position');
+    for(let n=0;n<positions.count;n++)radius=Math.max(radius,point.fromBufferAttribute(positions,n).applyMatrix4(mesh.matrixWorld).distanceTo(center));
+  });
+  function minFaceDistance(root){
+    let closest=Infinity;
+    root.traverse(mesh=>{
+      if(!mesh.isMesh)return;
+      for(const m of Array.isArray(mesh.material)?mesh.material:[mesh.material])assertOpaque(m);
+      const index=mesh.geometry.getIndex(),points=mesh.geometry.getAttribute('position');
+      for(let n=0;n<(index?.count??points.count);n+=3){
+        [triangle.a,triangle.b,triangle.c].forEach((v,i)=>v.fromBufferAttribute(points,index?index.getX(n+i):n+i).applyMatrix4(mesh.matrixWorld));
+        closest=Math.min(closest,triangle.closestPointToPoint(center,point).distanceTo(center));
+      }
+    });
+    return closest;
+  }
+  const {collectF05AuthoredPose,sampleF05AuthoredPose}=await import('../src/vnext/proof/f05MotionOwnership.mjs');
+  const authored=collectF05AuthoredPose(glb.animations),up=new THREE.Vector3(0,1,0);
   for(let i=0;i<=48;i++){
     const progress=i/48;
-    const gap=result.update(orbit,progress,true);
-    assert.ok(gap<=earlier);earlier=gap;
-    asset.updateMatrixWorld(true);
-    for(const half of result.root.children)for(const mesh of half.children){
-      assert.equal(mesh.material.transparent,false);assert.equal(mesh.material.opacity,1);
-      assert.equal(mesh.material.emissive.getHex(),0);
-      const points=mesh.geometry.getAttribute('position');
-      for(let n=0;n<points.count;n++){
-        pos.fromBufferAttribute(points,n).applyMatrix4(mesh.matrixWorld);
-        clearance=Math.min(clearance,pos.distanceTo(center));
+    for(let j=0;j<8;j++){
+      sampleF05AuthoredPose(authored,orbit,'quaternion',20+18*progress,24);
+      orbit.rotateOnAxis(up,j*Math.PI/4);
+      const gap=result.update(orbit,progress,true);
+      assert.ok(gap<=earlier);earlier=gap;
+      centered.update({step:4,drain:1,outbound:0,shipment:1,phase:'binding',assembly:progress},orbit,result.root,false);
+      asset.updateMatrixWorld(true);
+      minSplit=Math.min(minSplit,minFaceDistance(result.root));
+      if(i===48){
+        const teeth=asset.getObjectByName('F05 faceted attached stock on the native opaque ring');
+        minNative=Math.min(minNative,minFaceDistance(finalRing),minFaceDistance(teeth));
       }
     }
   }
-  assert.ok(clearance>.95,`minimum segment radius ${clearance}; the globe radius is .70`);
+  assert.ok(minSplit-radius>.10,`Split paper closest face ${minSplit.toFixed(4)} minus max world radius ${radius.toFixed(4)}`);
+  assert.ok(minNative-radius>.10,`Finished paper closest face ${minNative.toFixed(4)} minus max world radius ${radius.toFixed(4)}`);
+  console.log('F05 face clearances',JSON.stringify({radius,minSplit,minNative,poseTests:49*8}));
   assert.equal(earlier,0);
   assert.equal(result.update(orbit,1,false),0);
   assert.equal(result.root.visible,false,'assembling segments leave at the swap to the final authored ring');

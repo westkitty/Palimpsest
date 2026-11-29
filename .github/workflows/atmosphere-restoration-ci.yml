@@ -1,7 +1,7 @@
 name: PALIMPSEST Atmosphere restoration checks
 on:
   push:
-    branches: [work/palimpsest-restoration-drakken, main]
+    branches: [work/palimpsest-restoration-drakken, work/palimpsest-foundry-staging, main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -21,7 +21,7 @@ jobs:
       - run: bun run build
       - name: Structural wartime and navigation regressions
         run: |
-          bun test tests/challenger-f05.test.mjs tests/challenger-f06-asset.test.mjs tests/challenger-f06-paper-cuts.test.mjs tests/choreography-f06-f07.test.mjs tests/draxis-figure-performance.test.mjs tests/challenger-f08.test.mjs tests/f08-traffic.test.mjs tests/physical-page-turn.test.mjs tests/living-twelve.test.mjs tests/atmosphere-wartime-restoration.test.mjs tests/atmosphere-f06-formal-geometry.test.mjs
+          bun test tests/challenger-f05.test.mjs tests/challenger-f06-asset.test.mjs tests/challenger-f06-paper-cuts.test.mjs tests/choreography-f06-f07.test.mjs tests/draxis-figure-performance.test.mjs tests/challenger-f08.test.mjs tests/f08-traffic.test.mjs tests/physical-page-turn.test.mjs tests/living-twelve.test.mjs tests/atmosphere-wartime-restoration.test.mjs tests/atmosphere-f06-formal-geometry.test.mjs tests/atmosphere-f05-work-chorus.test.mjs
           node tests/folio-vnext-preview.test.cjs
       - name: Chromium on the actual Pages artifact
         run: |
@@ -39,3 +39,5 @@ jobs:
           node tests/browser-atmosphere-f06-persistence.mjs
           PALIMPSEST_WARTIME_VIEWPORT_SCALE=0.72 node tests/browser-atmosphere-wartime-restoration.cjs
           node tests/atmosphere-f06-formal-browser.mjs
+          node tests/atmosphere-f06-corrals-browser.mjs
+          node tests/browser-atmosphere-f05-work-chorus.mjs

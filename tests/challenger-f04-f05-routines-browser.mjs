@@ -46,12 +46,12 @@ try{
   await wait(f05,'s.factory?.bay===0&&!s.ring&&!s.record','f05CandidateState');
   await key(f05,'a');
   await key(f05,'c');
-  await wait(f05,'s.ring && s.record && s.factory?.bay===0','f05CandidateState');
+  await wait(f05,"s.ring && s.record && s.factory?.bay===4 && s.sequence?.phase==='bound'",'f05CandidateState');
   await key(f05,'b');
   await wait(f05,'s.factory?.bay===1&&s.factory.rhythm.phase>.12&&s.step===1','f05CandidateState');
   await key(f05,'b');
   const held=await wait(f05,'s.factory?.bay===2&&s.factory.rhythm.arrested','f05CandidateState');
-  assert.equal(held.ring,true);
+  assert.equal(held.ring,false);
   assert.equal(held.record,true);
   const later=await wait(f05,`s.factory?.rhythm.arrested && s.orbitalPhase>${held.orbitalPhase+.061}`,'f05CandidateState');
   assert.ok(Math.abs(later.factory.rhythm.phase-held.factory.rhythm.phase)<1e-10);
@@ -59,11 +59,11 @@ try{
   assert.ok(later.planetPhase>held.planetPhase&&later.orbitalPhase>held.orbitalPhase);
   assert.notEqual(later.orbitalPhase-held.orbitalPhase,later.planetPhase-held.planetPhase);
   const released=await wait(f05,`s.factory?.bay===2&&!s.factory.rhythm.arrested&&s.nativeLineFrame>${later.nativeLineFrame}`,'f05CandidateState');
-  assert.ok(released.ring&&released.record);
+  assert.ok(!released.ring&&released.record);
   await key(f05,'b');
   await wait(f05,'s.factory?.bay===3&&s.step===3&&!s.factory.moving&&!s.factory.rhythm.arrested','f05CandidateState');
   await key(f05,'b');
-  await wait(f05,'s.factory?.bay===4&&s.step===4&&!s.factory.moving&&!s.factory.rhythm.arrested','f05CandidateState');
+  await wait(f05,'s.factory?.bay===4&&s.step===4&&!s.factory.moving&&!s.factory.rhythm.arrested&&s.formation===1','f05CandidateState');
   await screen(f05,'F05-native-fourth-bay-ring-and-record.png');
   await f05.close();
 
@@ -72,7 +72,7 @@ try{
   await phone.locator('[data-mechanism="a" i]').tap();
   await phone.locator('[data-mechanism="b" i]').tap();
   await phone.locator('[data-mechanism="b" i]').tap();
-  const reduced=await wait(phone,'s.ring&&s.factory?.bay===2&&s.step===2','f05CandidateState');
+  const reduced=await wait(phone,'!s.ring&&s.factory?.bay===2&&s.step===2&&s.sequence?.drain===.63','f05CandidateState');
   assert.equal(reduced.factory.moving,false);
   assert.equal(reduced.factory.rhythm.arrested,false);
   assert.equal(reduced.factory.rhythm.phase,0);

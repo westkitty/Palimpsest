@@ -30,7 +30,7 @@ const read=(f)=>JSON.parse(document.querySelector('#stage')?.dataset['f0'+f+'Can
      const text=d?.f05CandidateState||d?.f08CandidateState;
      if(text){
       const row=JSON.parse(text);
-      records.push(d.f05CandidateState?[row.formation,row.nativeLineFrame,row.ringAnchor,row.planetPhase,row.orbitalPhase]
+      records.push(d.f05CandidateState?[row.formation,row.nativeLineFrame,row.ringAnchor,row.planetPhase,row.orbitalPhase,row.sequence?.phase,row.sequence?.drain]
         :[row.portalCue,row.plasma,row.authoredFrames,row.thresholdResponse?.foldAngles,row.hookshotTraffic?.crossings]);
       if(records.length>1200)records.splice(0,200);
      }
@@ -59,15 +59,32 @@ const read=(f)=>JSON.parse(document.querySelector('#stage')?.dataset['f0'+f+'Can
    await shot('arrival');
    if(folio===5){
     const arrival=await page.evaluate(read,folio);
-    assert.deepEqual(arrival.ringAnchor.map(v=>+v.toFixed(2)),[-3.25,-.36]);
+    assert.deepEqual(arrival.ringAnchor.map(v=>+v.toFixed(2)),[0,-1.34]);
     assert.equal(arrival.ring,false);assert.equal(arrival.step,0);
+    assert.equal(arrival.sequence.phase,'living');assert.equal(arrival.sequence.drain,0);
+    assert.equal(arrival.sequence.center[0],0);
+    assert.ok(arrival.sequence.stations[0][0]<-2.5&&arrival.sequence.stations[3][0]>2.5);
+    assert.ok(arrival.workerFront[0][0]<0&&arrival.workerFront[1][0]>0,'two native leads remain on opposite sides of the gutter');
     await key('a');
-    await wait(()=>{const d=JSON.parse(document.querySelector('#stage').dataset.f05CandidateState);return d.formation>.44&&d.formation<.95;});
+    await wait(()=>{const d=JSON.parse(document.querySelector('#stage').dataset.f05CandidateState);return d.formation>.10&&d.formation<.95;});
     await shot('assembly');
     await wait(()=>JSON.parse(document.querySelector('#stage').dataset.f05CandidateState).formation===1);
     await shot('ring-closed');
+    const replay=await page.evaluate(()=>window.wartimeFrames);
+    for(const phase of ['living','intake','drawdown','extrusion','dispatch','binding','bound'])
+      assert.ok(replay.some(r=>r[5]===phase),'actual replay includes '+phase);
+    const played=await page.evaluate(read,5);
+    assert.equal(played.sequence.spent,true);assert.equal(played.sequence.crystalCount,22);
+    await key('a');
+    await wait(()=>JSON.parse(document.querySelector('#stage').dataset.f05CandidateState).sequence.phase==='living');
+    const targets=[.21,.63,.92,1];
     for(let n=1;n<=4;n++){
-     await key('b');await wait(n=>JSON.parse(document.querySelector('#stage').dataset.f05CandidateState).step===n,n);
+     await key('b');await wait(({n,drain})=>{
+       const d=JSON.parse(document.querySelector('#stage').dataset.f05CandidateState);
+       return d.step===n&&Math.abs(d.sequence.drain-drain)<.001&&(n<4||d.formation===1);
+     },{n,drain:targets[n-1]});
+     const manual=await page.evaluate(read,5);
+     assert.equal(manual.ring,n===4);
      await shot('factory-'+n);
     }
     await key('c');await wait(()=>JSON.parse(document.querySelector('#stage').dataset.f05CandidateState).record);
@@ -75,10 +92,10 @@ const read=(f)=>JSON.parse(document.querySelector('#stage')?.dataset['f0'+f+'Can
     const finished=await page.evaluate(read,5);
     assert.ok(finished.planetPhase>arrival.planetPhase&&finished.orbitalPhase>arrival.orbitalPhase);
     assert.deepEqual(finished.ringAnchor,arrival.ringAnchor);
-    await key('a');await wait(()=>!JSON.parse(document.querySelector('#stage').dataset.f05CandidateState).ring);
-    await key('a');await wait(()=>JSON.parse(document.querySelector('#stage').dataset.f05CandidateState).formation===1);
+    await key('a');await wait(()=>JSON.parse(document.querySelector('#stage').dataset.f05CandidateState).sequence.phase==='bound');
+    assert.equal((await page.evaluate(read,5)).sequence.drain,1,'A cannot override a manually commissioned ring');
     await page.reload();
-    await wait(()=>JSON.parse(document.querySelector('#stage')?.dataset.f05CandidateState||'{}').formation===1);
+    await wait(()=>JSON.parse(document.querySelector('#stage')?.dataset.f05CandidateState||'null')?.formation===1);
     assert.deepEqual((await page.evaluate(read,5)).ringAnchor,arrival.ringAnchor);
    }else{
     const d0=await page.evaluate(read,8);

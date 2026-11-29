@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { factoryStroke, makeFactoryFloor } from './f05FactoryFloor.ts';
 import type { FolioRuntimeState } from '../../types/atlas';
 import { bindF05Workers } from './f05FactoryChoreography';
+import { F05_CENTER, f05FoundryCue, mountCenteredF05 } from './f05FoundrySequence.mjs';
 import { collectF05AuthoredPose, sampleF05AuthoredPose } from './f05MotionOwnership.mjs';
 
 const fps=24;
@@ -37,6 +38,7 @@ export function makeF05CandidateStage(ready:()=>void,failed:()=>void) {
   let authoredPose: ReturnType<typeof collectF05AuthoredPose>;
   let line:ReturnType<typeof makeFactoryFloor>|undefined;
   let shiftWorkers:ReturnType<typeof bindF05Workers>|undefined;
+  let centered:ReturnType<typeof mountCenteredF05>|undefined, foundryTime=0, manualAge=0, lastManual=0;
   const paperFilingLabels:THREE.Object3D[]=[];
   root.userData.assetState='loading';
 
@@ -77,8 +79,11 @@ export function makeF05CandidateStage(ready:()=>void,failed:()=>void) {
       if(id.startsWith('aaplanetorbitalcomparisonpivot'))orbit=n;
       if(id.startsWith('afallenstarprimelivingsurface'))green=n;
       if(id.startsWith('afallenstarprimeafterconquest'))scarred=n;
-      if(id.startsWith('gorevault044source')||id.startsWith('ringthroat029source'))
-        draxis.push({node:n,base:n.quaternion.clone(),bay:id.startsWith('gorevault')?1:2});
+      if(id.startsWith('gorevault044source')||id.startsWith('ringthroat029source')){
+        const bay=id.startsWith('gorevault')?1:2;
+        n.position.set(bay===1?.53:2.03,.334,.645);n.scale.multiplyScalar(1.22);
+        draxis.push({node:n,base:n.quaternion.clone(),bay});
+      }
       const board=/^bbaperture([1-4])rotatingpunchedboard$/.exec(id);
       if(board)inspectionBoards.push({node:n,bay:Number(board[1])-1});
       if(id==='bcutawayredslurrycursor')nativeFeedCursor=n;
@@ -113,7 +118,8 @@ export function makeF05CandidateStage(ready:()=>void,failed:()=>void) {
       console.error('Incomplete F05 challenger',JSON.stringify({orbit:!!orbit,green:!!green,scarred:!!scarred,draxis:draxis.length,markers:markers.length,controls:controls.length,articulatedBoards:inspectionBoards.length,feedCursor:!!nativeFeedCursor,A:channels.A.length,B:channels.B.length,C:channels.C.length,ringSurface:ringSurface.length}));
       fail();return;
     }
-    line=makeFactoryFloor(asset);
+    centered=mountCenteredF05({Group:THREE.Group,Mesh:THREE.Mesh,Box:THREE.BoxGeometry,Octahedron:THREE.OctahedronGeometry,Standard:THREE.MeshStandardMaterial,Color:THREE.Color,Vector3:THREE.Vector3},asset,F05_CENTER);
+    line=makeFactoryFloor(centered.folder);
     shiftWorkers=bindF05Workers(draxis.find(o=>o.bay===1)!.node,draxis.find(o=>o.bay===2)!.node);
     root.add(asset);
     root.userData.assetState='ready';
@@ -125,16 +131,19 @@ export function makeF05CandidateStage(ready:()=>void,failed:()=>void) {
     const {A,B,C}=state.interactions;
     const delta=Math.min(.06,Math.max(dt,0));
     if(!reduced)clock+=delta;
-    const factory=line?.(B.step,delta,reduced);
+    foundryTime=A.active?foundryTime+delta:0;
+    manualAge=B.step===lastManual?manualAge+delta:0;
+    lastManual=B.step;
+    const cue=f05FoundryCue(B.step,A.active,foundryTime,manualAge,reduced);
+    const factory=line?.(cue.step,delta,reduced);
     const rhythm=factory?.rhythm;
-    const dest=[A.active?38:20,bFrames[B.step]??42,C.active?159:132];
-    frames=dest.map((frame,i)=>!initialized||reduced?frame:
+    const dest=[20+18*cue.assembly,bFrames[cue.step]??42,C.active?159:132];
+    frames=dest.map((frame,i)=>!initialized||reduced||i===0?frame:
       i===1&&rhythm?.arrested?frames[i]:THREE.MathUtils.damp(frames[i],frame,7,delta));
     initialized=true;
     slots.forEach((slot,i)=>channels[slot].forEach(action=>action.time=(frames[i]-1)/fps));
     mixer.update(0);
-    orbit.visible=frames[0]>=21;
-    green.visible=frames[0]<30;scarred.visible=!green.visible;
+    orbit.visible=cue.assembly===1;
     markers.forEach(({node,step})=>node.visible=frames[1]>=53+(step-1)*20);
     // The baked hinges retain their individual A/B/C poses. Idle axes are local
     // to separate systems: independent axial planet turn versus orbital phase.
@@ -145,7 +154,7 @@ export function makeF05CandidateStage(ready:()=>void,failed:()=>void) {
     // Blend on top of the real B tracks after the mixer samples them. The
     // pulse passes from the first punched board through the two existing
     // Draxis to the outlet. Neither the A orbital clock nor C records use it.
-    const working=B.step>0&&!reduced&&rhythm;
+    const working=cue.step>0&&!reduced&&rhythm;
     const stroke=(bay:number)=>working?factoryStroke(rhythm.phase,bay):0;
     inspectionBoards.forEach(({node,bay})=>{
       sampleF05AuthoredPose(authoredPose,node,"quaternion",frames[1],fps);
@@ -163,9 +172,9 @@ export function makeF05CandidateStage(ready:()=>void,failed:()=>void) {
       sampleF05AuthoredPose(authoredPose,nativeFeedCursor,"position",frames[1],fps);
       nativeFeedCursor.position.y+=.026*stroke(1.55);
     }
-    for(const item of paperFilingLabels)item.visible=B.step===0;
+    for(const item of paperFilingLabels)item.visible=cue.step===0;
     Object.assign(root.userData,{factory:factory?{...factory,workerPerformance}:undefined,ring:orbit.visible,step:markers.filter(m=>m.node.visible).length/2,record:frames[2]>=154,
-      planetPhase:green.rotation.y,orbitalPhase:reduced?0:clock*.81,nativeLineFrame:frames[1]});
+      planetPhase:green.rotation.y,orbitalPhase:reduced?0:clock*.81,nativeLineFrame:frames[1],sequence:centered?.update(cue,orbit,null,reduced)});
   }
   function dispose():void {
     disposed=true;mixer?.stopAllAction();if(asset){mixer?.uncacheRoot(asset);disposeTree(asset);}

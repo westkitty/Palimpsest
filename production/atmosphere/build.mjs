@@ -6,9 +6,11 @@ import {Script} from 'node:vm';
 import {createCommon} from './common.mjs';
 import {createEarly} from './early.mjs';
 import {createWar} from './war.mjs';
+import {createF05WorkChorus} from './f05-work-chorus.mjs';
 import {createLate} from './late.mjs';
 import {patchF06Specimens} from './f06-specimen-patch.mjs';
 import {restoreWartimeFolios} from './restore-f05-f08.mjs';
+import {restageF05} from './f05-foundry-restaging.mjs';
 
 const pin='32644a1183e38b948889838edfb7ebe7b304be7ae69e366f1097d840d3c040bd';
 const url=k=>new URL(k,import.meta.url);
@@ -21,6 +23,7 @@ const buf=packed[0]===31&&packed[1]===139?gunzipSync(packed):packed;
 assert.equal(sha(buf),pin,'The input must be the exact reviewed 360-action Encore.');
 let html=restoreWartimeFolios(buf.toString('utf8'));
 function patch(a,b){assert.equal(html.split(a).length,2,'Unbound release anchor '+a.slice(0,90));html=html.replace(a,()=>b);}
+restageF05(patch);
 const constructs='const palBGProof=new URLSearchParams(window.location.search).has("background-proof");';
 patch(constructs,constructs+`
 const palAirQuery=new URLSearchParams(window.location.search);
@@ -33,7 +36,7 @@ const palAirFx={
   clamp(x,a=0,b=1){return Math.min(b,Math.max(a,x));},
   smooth(a,b,x){x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);}
 };
-const palAir=[${[createCommon,createEarly,createWar,createLate].map(f=>'('+f.toString()+')(palAirT,palAirFx)').join(',')}];
+const palAir=[${[createCommon,createEarly,createWar,createLate].map(f=>'('+f.toString()+')(palAirT,palAirFx)').join(',')},(${createF05WorkChorus.toString()})(palAirT,palFormalGeometry,palFormalRoster)];
 const palAirClocks=new WeakMap();
 function palAtmosphereMount(root,i){
   palAirClocks.set(root,0);
@@ -44,7 +47,7 @@ function palAtmosphereStep(root,i,dt){
   const t=palAirClocks.get(root)+(dP||document.hidden||xP||MD!=="open"?0:Math.max(0,dt));
   palAirClocks.set(root,t);
   const later=ND[i-3], wall10=Number(zD?.root?.userData.f10Lift??0), ink=Number(vA.dataset.inkAdvance||0);
-  const ctx={t,dt:dP||document.hidden?0:dt,reduced:dP,camera:eP,scene:Lg,view:VP,canvas:vA,
+  const ctx={t,proof:palAirProof,dt:dP||document.hidden?0:dt,reduced:dP,camera:eP,scene:Lg,view:VP,canvas:vA,
     turn:xP?{progress:palAirFx.clamp(xP.travel),direction:xP.direction,incoming:xP.swapped}:null,
     ink,reveal:i===1?SA.f02.reveal:0,frame11:Number(zD?.root?.userData.authoredFrame??vA.dataset.f11AuthoredFrame??0),
     canopy:Boolean(zD?.root.userData.allPlantsUnfolded||Number(zD?.root.userData.authoredFrame)>=99),

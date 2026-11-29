@@ -1,7 +1,8 @@
 // F06 formal reference study, kept distinct from the native campaign mechanism.
-export function createF06Index(geometry,roster,Vector3) {
+export function createF06Index(geometry,roster,Vector3,corralFactory) {
   const domains=[...new Set(roster.map(row=>row.domain))];
   const views={front:0,'three-quarter':.66,right:Math.PI/2,rear:Math.PI,left:-Math.PI/2};
+  const inspectCorrals=new URLSearchParams(window.location.search).has('f06-corral-proof');
   const ui=document.createElement('section');
   ui.id='f06-formal-study';
   ui.hidden=true;
@@ -71,7 +72,8 @@ export function createF06Index(geometry,roster,Vector3) {
     if(!enabled)api?.clear();
   }
   openTag.addEventListener('click',()=>{toggle(!enabled);if(enabled)widgets.domain.select.focus();});
-  function bind(seat,campaign,tag){
+  function bind(seat,campaign,tag,book,print){
+    const corrals=corralFactory.mount(book,print);
     let local=null,age=0;
     const clear=()=>{
       if(local){local.rig.dispose();local=null;disposals++;}
@@ -79,7 +81,7 @@ export function createF06Index(geometry,roster,Vector3) {
       seat.userData.formalSpecimen=null;
     };
     const stage={
-      clear,tag,
+      clear,tag,corrals,
       setInFolio(value){
         if(value){api=stage;openTag.disabled=false;}
         else if(api===stage){toggle(false);api=null;}
@@ -104,7 +106,7 @@ export function createF06Index(geometry,roster,Vector3) {
         return proof;
       },
       dispose(){
-        clear();
+        clear();corrals.dispose();
         tag.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose();}});
         tag.removeFromParent();
         if(api===stage){toggle(false);api=null;}
@@ -119,7 +121,11 @@ export function createF06Index(geometry,roster,Vector3) {
     const hidden=!inFolio||!api;
     if(ui.hidden!==hidden)ui.hidden=hidden;
     if(openTag.disabled===Boolean(api))openTag.disabled=!api;
-    if(!inFolio||!api)return;
+    if(!inFolio||!api){
+      if(inspectCorrals)delete window.__palF06Corrals;
+      return;
+    }
+    if(inspectCorrals&&!window.__palF06Corrals)window.__palF06Corrals=()=>api.corrals.audit(camera,canvas);
     const r=canvas.getBoundingClientRect();
     api.tag.updateWorldMatrix(true,false);
     api.tag.getWorldPosition(anchor).project(camera);

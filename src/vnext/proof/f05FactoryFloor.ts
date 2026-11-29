@@ -75,7 +75,7 @@ export function makeFactoryFloor(parent:THREE.Group){
       pin.position.y=-.014+.045*lift;
       pin.rotation.z=(.09+.17*lift)*(i%2?1:-1);
     });
-    root.visible=step>0;
+    root.visible=true;carrier.visible=step>0;
     carrier.position.set(state.x,.492,.018);
     const beat=reduced?1:THREE.MathUtils.smoothstep(age-rhythm.settleDelay,.79,1.11);
     raw.visible=step===1;pressed.visible=step===2;strip.visible=step===3;band.visible=step===4;

@@ -80,7 +80,7 @@ try{
    const reset=await cap('F05-4-restart','s.factory.snag.beat==="resume"&&!s.factory.rhythm.arrested');
    assert.equal(flag.native,clear.native);assert.equal(flag.line.rhythm.phase,clear.line.rhythm.phase);
    assert.equal(reset.line.snag.crease,0);
-   assert.ok(flag.ring&&clear.ring&&clear.planet>flag.planet&&clear.orbit>flag.orbit);
+   assert.ok(!flag.ring&&!clear.ring&&clear.planet>flag.planet&&clear.orbit>flag.orbit);
    const fire=await cap('F05-5-independent-fire','s.factory.snag.beat==="settled"&&s.factory.offcut.heat>.875');
    assert.equal(fire.line.rhythm.arrested,false);
    const last=await cap('F05-6-settled','s.factory.snag.beat==="settled"&&s.factory.offcut.phase==="aftermath"');
