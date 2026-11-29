@@ -16,7 +16,7 @@ const read=(f)=>JSON.parse(document.querySelector('#stage')?.dataset['f0'+f+'Can
  try {
   for(const [folio,label,w,h,reduced] of [[5,'desktop',980,680,false],[8,'desktop',980,680,false],[8,'portrait',412,830,true]]){
    if(focus&&!focus.split(',').includes(`${folio}-${label}`))continue;
-   const page=await browser.newPage({viewport:{width:Math.round(w*viewportScale),height:Math.round(h*viewportScale)},hasTouch:reduced,reducedMotion:reduced?'reduce':'no-preference'});
+   const page=await browser.newPage({viewport:{width:Math.round(w*(reduced?1:viewportScale)),height:Math.round(h*(reduced?1:viewportScale))},hasTouch:reduced,reducedMotion:reduced?'reduce':'no-preference'});
    page.on('pageerror',e=>errors.push(String(e)));
    page.on('console',m=>{if(m.type()==='error'&&!m.text().startsWith('Failed to load resource:'))errors.push(m.text());});
    const cdp=await page.context().newCDPSession(page);
@@ -37,7 +37,10 @@ const read=(f)=>JSON.parse(document.querySelector('#stage')?.dataset['f0'+f+'Can
     });
    });
    await page.goto(base+'?folio='+folio+'&atmosphere-proof=1',{timeout:45000,waitUntil:'domcontentloaded'});
-   await page.waitForFunction(f=>document.querySelector('#stage')?.dataset.blenderFolio==='0'+f,folio,{timeout:65000,polling:100});
+   await page.waitForFunction(f=>{
+     const d=document.querySelector('#stage')?.dataset;
+     return d?.blenderFolio==='0'+f&&Boolean(d['f0'+f+'CandidateState']);
+   },folio,{timeout:65000,polling:100});
    assert.equal(await page.locator('meta[name="palimpsest-edition"]').getAttribute('content'),'paper-atmosphere-v1');
    const stage=page.locator('#stage');
    const key=async k=>{await stage.focus();await page.keyboard.press(k);};

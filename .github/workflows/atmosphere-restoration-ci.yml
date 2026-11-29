@@ -37,5 +37,5 @@ jobs:
           curl --fail --silent --show-error --retry-connrefused --retry 5 --retry-delay 1 http://127.0.0.1:4173/folio-vnext.html --output /dev/null
           PALIMPSEST_STANDALONE="$PWD/dist/folio-vnext.html" node tests/browser-blender-release.cjs
           node tests/browser-atmosphere-f06-persistence.mjs
-          node tests/browser-atmosphere-wartime-restoration.cjs
+          PALIMPSEST_WARTIME_VIEWPORT_SCALE=0.72 node tests/browser-atmosphere-wartime-restoration.cjs
           node tests/atmosphere-f06-formal-browser.mjs
