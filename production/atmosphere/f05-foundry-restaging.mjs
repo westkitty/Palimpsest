@@ -20,6 +20,12 @@ ${mountCenteredF05.toString()}
     't.position.set(1.28,.309,.98),centered.folder.add(t),c=Y2(centered.folder),O=V2(z)');
   patch('new aA({color:8791340,metalness:.22,roughness:.57,side:2})',
     'new aA({color:11150656,metalness:.22,roughness:.57,side:2})');
+  // The joining halves share the finished band's slimmer outer profile.
+  // Preserve the inner arc and eliminate the chunky raised accent strip.
+  patch('i.absarc(0,0,v+j,0,T,!1),i.lineTo((v-j)*Math.cos(T),(v-j)*Math.sin(T)),i.absarc(0,0,v-j,T,0,!0),i.lineTo(v+j,0)',
+    'let edge=v+j-(v+j-1)*.19;i.absarc(0,0,edge,0,T,!1),i.lineTo((v-j)*Math.cos(T),(v-j)*Math.sin(T)),i.absarc(0,0,v-j,T,0,!0),i.lineTo(edge,0)');
+  patch('let M=I(1.16,.064,D,v),i=I(1.16,.072,w,v),T=I(1.217,.011,g,v);return M.position.y=.014,i.position.y=-.024,T.position.y=.024,z.add(M,i,T),z',
+    'let M=I(1.16,.064,D,v),i=I(1.16,.072,w,v);return M.position.y=.014,i.position.y=-.024,z.add(M,i),z');
   patch('P.visible=c>0,i.position.set(V.x,.492,.018)',
     'P.visible=!0,i.visible=c>0,i.position.set(V.x,.492,.018)');
   patch('let S=c?.(d.step,k,u),R=S?.rhythm;a=[t.active?38:20,N2[d.step]??42,n.active?159:132]',

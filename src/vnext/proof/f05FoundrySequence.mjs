@@ -16,14 +16,15 @@ export function f05FoundryCue(manual,playing,time,age,reduced) {
 
 export function mountCenteredF05(T,scene,center) {
   const {Group,Mesh,Box,Octahedron,Standard,Color,Vector3}=T;
-  // Reduce only the local axis normal to the orbital plane; the full radial
-  // span and silhouette of the ring in that plane are unchanged.
+  // Keep the thin axial section. Trim only the outer outline, so the
+  // original inner opening and globe clearance stay intact.
   const ringThickness=.55;
+  const rimShards=[];
+  const croppedRingGeometries=new Set();
   const stock=new Standard({color:0x55372e,roughness:.93}),cream=new Standard({color:0xaf8960,roughness:.88}),
     wire=new Standard({color:0x854b37,roughness:.85,metalness:.15}),
     red=new Standard({color:0xc74e53,roughness:.49,metalness:.15,emissive:0x441016,emissiveIntensity:.07,flatShading:true}),
-    ripe=new Standard({color:0xdfae53,roughness:.79,flatShading:true}),
-    spark=new Standard({color:0xe98872,roughness:.48,emissive:0x771e16,emissiveIntensity:.18,flatShading:true});
+    ripe=new Standard({color:0xdfae53,roughness:.79,flatShading:true});
   const folder=new Group();folder.name='F05 centered native conveyor assembly across both leaves';
   folder.position.set(-1.28*1.14,0,.38);folder.scale.x=1.14;scene.add(folder);
   const children=scene.children.slice();
@@ -65,16 +66,32 @@ export function mountCenteredF05(T,scene,center) {
     if(id.startsWith('stationtitle')){n.position.x=cx;n.position.z=-.79;n.position.y=.325;n.scale.setScalar(.82);}
     if(/^asliderinstruction|^actualsliderchannel|^sliderguidewall/.test(id))n.visible=false;
     if(id.startsWith('aamovablepaperlever'))n.visible=false;
-    if(/^(?:aaphysicalopaquecrimsonglassironbloodring|aopaquerimshard)/.test(id)){
-      n.position.y*=ringThickness;n.scale.y*=ringThickness;
-    }
+    if(id.startsWith('aopaquerimshard'))rimShards.push(n);
     if(id.startsWith('aaphysicalopaquecrimsonglassironbloodring')){
-      n.traverse(r=>{if(!r.isMesh)return;for(const m of Array.isArray(r.material)?r.material:[r.material]){
-        if(/crimson glass-iron/.test(m.name))m.color.set(0x9f2437);
-        if(/rough red fracture/.test(m.name))m.color.set(0xdb3b53);
-      }});
+      n.position.y*=ringThickness;n.scale.y*=ringThickness;
+      n.traverse(r=>{
+        if(!r.isMesh)return;
+        const geometry=r.geometry,positions=geometry.getAttribute('position');
+        if(!croppedRingGeometries.has(geometry)){
+          croppedRingGeometries.add(geometry);
+          for(let i=0;i<positions.count;i++){
+            const x=positions.getX(i),z=positions.getZ(i),radius=Math.hypot(x,z);
+            if(radius>1){
+              const profile=(radius-(radius-1)*.19)/radius;
+              positions.setXYZ(i,x*profile,positions.getY(i),z*profile);
+            }
+          }
+          positions.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
+        }
+        for(const m of Array.isArray(r.material)?r.material:[r.material]){
+          if(/crimson glass-iron/.test(m.name))m.color.set(0x9f2437);
+          if(/rough red fracture/.test(m.name))m.color.set(0xa92b3e);
+        }
+      });
     }
   });
+  // These decorative nuggets are separate nodes, not part of the band.
+  for(const shard of rimShards)shard.removeFromParent();
   if(!live||!spent)throw new Error('F05 native living and spent surfaces are required');
   const stocks=[];
   live.traverse(n=>{
@@ -118,11 +135,6 @@ export function mountCenteredF05(T,scene,center) {
   const factoryStations=[-.98,.53,2.03,3.53].map(x=>at(x,.61,.018));
   const intake=track('F05 draw-off conduit from living world to first bay',[[cx-.46,cy-.39,cz-.32],[-1.08,.94,-1.34],[-2.23,.52,-.88],factoryStations[0]],ripe);
   const closing=track('F05 return seam lifts pressed material to orbit',[factoryStations[3],[2.83,.61,-.34],[2.04,1.21,-1.17],[1.45,cy-.03,cz-.06]],red);
-  const bindery=new Group();bindery.name='F05 faceted attached stock on the native opaque ring';scene.add(bindery);
-  const teeth=Array.from({length:22},(_,i)=>{
-    const a=i*2*Math.PI/22,mesh=new Mesh(new Octahedron(i%4===0?.096:.061,0),i%5===0?spark:red);
-    mesh.name='Vitrified mineral tooth held in ring stock';mesh.position.set(1.226*Math.cos(a),.024,1.226*Math.sin(a));mesh.rotation.set(.22,a,-.18);mesh.scale.set(.91,1.2,.60);bindery.add(mesh);mesh.raycast=()=>{};return mesh;
-  });
   return {
     folder,
     update(cue,orbit,split,reduced){
@@ -139,11 +151,7 @@ export function mountCenteredF05(T,scene,center) {
       live.visible=cue.drain<.953;spent.visible=!live.visible;
       intake.set(cue.outbound,cue.step===1,reduced);
       closing.set(cue.shipment,cue.step===4&&cue.assembly<1,reduced);
-      bindery.visible=cue.assembly===1;
-      bindery.position.copy(orbit.position);bindery.quaternion.copy(orbit.quaternion);bindery.scale.copy(orbit.scale);bindery.scale.y*=ringThickness;
-      // Teeth remain bonded to the opaque band. No points orbit independently.
-      for(const tooth of teeth)tooth.visible=bindery.visible;
-      return {center:[...center],stations:factoryStations,drain:cue.drain,shipment:cue.shipment,phase:cue.phase,assembly:cue.assembly,spent:spent.visible,crystalCount:bindery.visible?22:0};
+      return {center:[...center],stations:factoryStations,drain:cue.drain,shipment:cue.shipment,phase:cue.phase,assembly:cue.assembly,spent:spent.visible,crystalCount:0};
     },
   };
 }

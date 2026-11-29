@@ -68,34 +68,39 @@ test('F05 actual native mesh construction, color and center own both leaves',asy
   const mid=stage.update(f05FoundryCue(3,false,0,0,true),orbit,null,true);
   assert.ok(!color.equals(green));assert.equal(mid.spent,false);
   const finished=stage.update(f05FoundryCue(4,false,0,0,true),orbit,null,true);
-  assert.equal(finished.spent,true);assert.equal(finished.crystalCount,22);
+  assert.equal(finished.spent,true);assert.equal(finished.crystalCount,0);
   assert.equal(orbit.scale.x,1.22);
 });
 
-test('F05 halves, bonded band and crystals lose axial thickness without changing radial width',async()=>{
+test('F05 assembles a narrower continuous band without rim chunks or shrinking the inner opening',async()=>{
   const assemble=Function('x','aA','qP','oD','W','iA',f05+'\nreturn V2;')(
     THREE.Group,THREE.MeshStandardMaterial,THREE.Shape,THREE.ExtrudeGeometry,THREE.Mesh,THREE.MathUtils,
   );
   const b=readFileSync(new URL('../src/vnext/proof/assets/palimpsest-f05.glb',import.meta.url));
   const asset=(await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'')).scene;
   const orbit=asset.children.find(n=>n.name.replace(/[^a-z]/gi,'').toLowerCase().includes('planetorbitalcomparisonpivot'));
-  const prior=orbit.children.map(n=>({n,scale:n.scale.clone(),position:n.position.clone()}));
-  const {update}=mountCenteredF05({Group:THREE.Group,Mesh:THREE.Mesh,Box:THREE.BoxGeometry,Octahedron:THREE.OctahedronGeometry,
+  assert.equal(orbit.children.length,9,'original asset still contains eight decorative pieces');
+  const band=orbit.children.find(n=>/physical/i.test(n.name));
+  const radii=()=>{const r=[];band.traverse(n=>{
+    if(!n.isMesh)return;
+    const pos=n.geometry.getAttribute('position');
+    for(let i=0;i<pos.count;i++)r.push(Math.hypot(pos.getX(i),pos.getZ(i)));
+  });return [Math.min(...r),Math.max(...r)];};
+  const before=radii(),{update}=mountCenteredF05({Group:THREE.Group,Mesh:THREE.Mesh,Box:THREE.BoxGeometry,Octahedron:THREE.OctahedronGeometry,
     Standard:THREE.MeshStandardMaterial,Color:THREE.Color,Vector3:THREE.Vector3},asset,F05_CENTER);
-  assert.equal(prior.length,9);
-  for(const {n,scale,position} of prior){
-    assert.deepEqual(n.scale.toArray(),[scale.x,scale.y*.55,scale.z]);
-    assert.deepEqual(n.position.toArray(),[position.x,position.y*.55,position.z]);
-  }
-  const split=assemble(asset), phase=f05FoundryCue(4,false,0,0,true);
+  const after=radii();
+  assert.deepEqual(orbit.children,[band]);
+  assert.deepEqual(band.scale.toArray(),[1,.55,1]);
+  assert.equal(before[0],after[0]);
+  assert.ok(after[1]<before[1]-.03&&after[1]>before[1]-.07);
+  const split=assemble(asset),phase=f05FoundryCue(4,false,0,0,true);
   split.update(orbit,.5,true);
-  update(phase,orbit,split.root,true);
-  for(const half of split.root.children)assert.deepEqual(half.scale.toArray(),[1,.55,1]);
-  const teeth=asset.children.find(n=>n.name.includes('faceted attached stock'));
-  assert.equal(teeth.children.length,22);
-  assert.deepEqual(teeth.scale.toArray(),[orbit.scale.x,orbit.scale.y*.55,orbit.scale.z]);
+  assert.equal(update(phase,orbit,split.root,true).crystalCount,0);
+  for(const half of split.root.children){
+    assert.deepEqual(half.scale.toArray(),[1,.55,1]);
+    assert.equal(half.children.length,2,'only the bonded band and its underlayer');
+  }
   assert.equal(orbit.scale.x,1.22);
-  const previous=teeth.scale.clone();update(phase,orbit,split.root,true);assert.ok(teeth.scale.equals(previous));
 });
 
 test('actual amplified ring faces cannot cut the enlarged native world before or after assembly',async()=>{
@@ -147,8 +152,7 @@ test('actual amplified ring faces cannot cut the enlarged native world before or
       asset.updateMatrixWorld(true);
       minSplit=Math.min(minSplit,minFaceDistance(result.root));
       if(i===48){
-        const teeth=asset.getObjectByName('F05 faceted attached stock on the native opaque ring');
-        minNative=Math.min(minNative,minFaceDistance(finalRing),minFaceDistance(teeth));
+        minNative=Math.min(minNative,minFaceDistance(finalRing));
       }
     }
   }

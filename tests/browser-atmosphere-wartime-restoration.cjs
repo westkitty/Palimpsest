@@ -74,7 +74,7 @@ const read=(f)=>JSON.parse(document.querySelector('#stage')?.dataset['f0'+f+'Can
     for(const phase of ['living','intake','drawdown','extrusion','dispatch','binding','bound'])
       assert.ok(replay.some(r=>r[5]===phase),'actual replay includes '+phase);
     const played=await page.evaluate(read,5);
-    assert.equal(played.sequence.spent,true);assert.equal(played.sequence.crystalCount,22);
+    assert.equal(played.sequence.spent,true);assert.equal(played.sequence.crystalCount,0);
     await key('a');
     await wait(()=>JSON.parse(document.querySelector('#stage').dataset.f05CandidateState).sequence.phase==='living');
     const targets=[.21,.63,.92,1];
