@@ -16,6 +16,9 @@ export function f05FoundryCue(manual,playing,time,age,reduced) {
 
 export function mountCenteredF05(T,scene,center) {
   const {Group,Mesh,Box,Octahedron,Standard,Color,Vector3}=T;
+  // Reduce only the local axis normal to the orbital plane; the full radial
+  // span and silhouette of the ring in that plane are unchanged.
+  const ringThickness=.55;
   const stock=new Standard({color:0x55372e,roughness:.93}),cream=new Standard({color:0xaf8960,roughness:.88}),
     wire=new Standard({color:0x854b37,roughness:.85,metalness:.15}),
     red=new Standard({color:0xc74e53,roughness:.49,metalness:.15,emissive:0x441016,emissiveIntensity:.07,flatShading:true}),
@@ -62,6 +65,9 @@ export function mountCenteredF05(T,scene,center) {
     if(id.startsWith('stationtitle')){n.position.x=cx;n.position.z=-.79;n.position.y=.325;n.scale.setScalar(.82);}
     if(/^asliderinstruction|^actualsliderchannel|^sliderguidewall/.test(id))n.visible=false;
     if(id.startsWith('aamovablepaperlever'))n.visible=false;
+    if(/^(?:aaphysicalopaquecrimsonglassironbloodring|aopaquerimshard)/.test(id)){
+      n.position.y*=ringThickness;n.scale.y*=ringThickness;
+    }
     if(id.startsWith('aaphysicalopaquecrimsonglassironbloodring')){
       n.traverse(r=>{if(!r.isMesh)return;for(const m of Array.isArray(r.material)?r.material:[r.material]){
         if(/crimson glass-iron/.test(m.name))m.color.set(0x9f2437);
@@ -124,12 +130,17 @@ export function mountCenteredF05(T,scene,center) {
       // Put the visible opaque structure at exactly the same scale and center
       // as the paired halves; don't resize the local axial animation itself.
       if(cue.assembly>0)orbit.scale.setScalar(1.22);
-      if(split)split.scale.setScalar(1.22);
+      if(split){
+        split.scale.setScalar(1.22);
+        // The assembler resets each half's scale every frame. Leave its path
+        // untouched, and slim only the stacked material riding on that path.
+        for(const half of split.children)half.scale.y=ringThickness;
+      }
       live.visible=cue.drain<.953;spent.visible=!live.visible;
       intake.set(cue.outbound,cue.step===1,reduced);
       closing.set(cue.shipment,cue.step===4&&cue.assembly<1,reduced);
       bindery.visible=cue.assembly===1;
-      bindery.position.copy(orbit.position);bindery.quaternion.copy(orbit.quaternion);bindery.scale.copy(orbit.scale);
+      bindery.position.copy(orbit.position);bindery.quaternion.copy(orbit.quaternion);bindery.scale.copy(orbit.scale);bindery.scale.y*=ringThickness;
       // Teeth remain bonded to the opaque band. No points orbit independently.
       for(const tooth of teeth)tooth.visible=bindery.visible;
       return {center:[...center],stations:factoryStations,drain:cue.drain,shipment:cue.shipment,phase:cue.phase,assembly:cue.assembly,spent:spent.visible,crystalCount:bindery.visible?22:0};

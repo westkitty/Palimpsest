@@ -72,6 +72,32 @@ test('F05 actual native mesh construction, color and center own both leaves',asy
   assert.equal(orbit.scale.x,1.22);
 });
 
+test('F05 halves, bonded band and crystals lose axial thickness without changing radial width',async()=>{
+  const assemble=Function('x','aA','qP','oD','W','iA',f05+'\nreturn V2;')(
+    THREE.Group,THREE.MeshStandardMaterial,THREE.Shape,THREE.ExtrudeGeometry,THREE.Mesh,THREE.MathUtils,
+  );
+  const b=readFileSync(new URL('../src/vnext/proof/assets/palimpsest-f05.glb',import.meta.url));
+  const asset=(await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'')).scene;
+  const orbit=asset.children.find(n=>n.name.replace(/[^a-z]/gi,'').toLowerCase().includes('planetorbitalcomparisonpivot'));
+  const prior=orbit.children.map(n=>({n,scale:n.scale.clone(),position:n.position.clone()}));
+  const {update}=mountCenteredF05({Group:THREE.Group,Mesh:THREE.Mesh,Box:THREE.BoxGeometry,Octahedron:THREE.OctahedronGeometry,
+    Standard:THREE.MeshStandardMaterial,Color:THREE.Color,Vector3:THREE.Vector3},asset,F05_CENTER);
+  assert.equal(prior.length,9);
+  for(const {n,scale,position} of prior){
+    assert.deepEqual(n.scale.toArray(),[scale.x,scale.y*.55,scale.z]);
+    assert.deepEqual(n.position.toArray(),[position.x,position.y*.55,position.z]);
+  }
+  const split=assemble(asset), phase=f05FoundryCue(4,false,0,0,true);
+  split.update(orbit,.5,true);
+  update(phase,orbit,split.root,true);
+  for(const half of split.root.children)assert.deepEqual(half.scale.toArray(),[1,.55,1]);
+  const teeth=asset.children.find(n=>n.name.includes('faceted attached stock'));
+  assert.equal(teeth.children.length,22);
+  assert.deepEqual(teeth.scale.toArray(),[orbit.scale.x,orbit.scale.y*.55,orbit.scale.z]);
+  assert.equal(orbit.scale.x,1.22);
+  const previous=teeth.scale.clone();update(phase,orbit,split.root,true);assert.ok(teeth.scale.equals(previous));
+});
+
 test('actual amplified ring faces cannot cut the enlarged native world before or after assembly',async()=>{
   const assemble=Function('x','aA','qP','oD','W','iA',f05+'\nreturn V2;')(
     THREE.Group,THREE.MeshStandardMaterial,THREE.Shape,THREE.ExtrudeGeometry,THREE.Mesh,THREE.MathUtils,
