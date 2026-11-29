@@ -30,6 +30,7 @@ jobs:
           export PALIMPSEST_PLAYWRIGHT_MODULE="$PALIMPSEST_PLAYWRIGHT/index.mjs"
           export PALIMPSEST_CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
           test -x "$PALIMPSEST_CHROME_PATH"
+          export PALIMPSEST_PREVIEW_URL=http://127.0.0.1:4173
           python3 -m http.server 4173 --bind 127.0.0.1 --directory dist >/tmp/pal-http.log 2>&1 &
           PREVIEW_PID=$!
           trap 'kill "$PREVIEW_PID" || true' EXIT
