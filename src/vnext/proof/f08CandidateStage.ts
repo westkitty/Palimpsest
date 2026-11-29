@@ -17,6 +17,7 @@ export function makeF08CandidateStage(onReady:()=>void,onFail:()=>void){
       const model=gltf.scene;
       const rings:THREE.Object3D[]=[];
       const hits:THREE.Object3D[]=[];
+      const fractureRoots=new Set<THREE.Object3D>();
       model.traverse(n=>{
         if(/^C_world_\d\d.*opaque_crimson_Blood_Ring$/.test(n.name))rings.push(n);
         if(n instanceof THREE.Mesh){n.castShadow=true;n.receiveShadow=true;}
@@ -26,6 +27,7 @@ export function makeF08CandidateStage(onReady:()=>void,onFail:()=>void){
         // not over the separate functional Hookshot aperture.
         if(n.name.startsWith('B_low_crimson_fracture_band_fragment')&&n.parent?.name.startsWith('F08_B_VIS_')){
           n.parent.position.add(new THREE.Vector3(-1.51,-.40,1.52));
+          fractureRoots.add(n.parent);
         }
         const slot = /^(Opaque_lower_shield_plate|Shield_crossrail_bridge)/.test(n.name)?'A'
           : /^(F08_B_SLIDER|Assumption_comparator_backing_card)/.test(n.name)?'B'
@@ -84,6 +86,7 @@ export function makeF08CandidateStage(onReady:()=>void,onFail:()=>void){
         model.parent!.userData.shutterFrames=shutters;
         model.parent!.userData.leafFrames=leafFrames;
         model.parent!.userData.comparison=frames.B===1?'intact':frames.B>=69?'fractured':'sliding';
+        fractureRoots.forEach(fragment=>{fragment.visible=frames.B>=69;});
         model.parent!.userData.rings=rings.length;
         model.parent!.userData.interactables=hits;
       },dispose:()=>mixer.dispose()};

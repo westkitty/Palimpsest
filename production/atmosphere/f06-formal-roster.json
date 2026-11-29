@@ -1,0 +1,528 @@
+[
+  {
+    "id": "cinder-spear",
+    "name": "Cinder-Spear",
+    "domain": "Pyric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "20"
+    },
+    "silhouette": "Orange pressure funnel with laminated cinder vanes",
+    "motion": "Coiling storm wall above a scorched paper witness",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "forge-heart",
+    "name": "Forge-Heart",
+    "domain": "Pyric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "21"
+    },
+    "silhouette": "Boulder titan with an ember core and subduction shoulders",
+    "motion": "The mantle plates press inward at the seams",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "vitriol",
+    "name": "Vitriol",
+    "domain": "Pyric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "21"
+    },
+    "silhouette": "Massed field of angular silicate ash crystals",
+    "motion": "Slow drift through a cut-card shelter boundary",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "sinter-walker",
+    "name": "Sinter-Walker",
+    "domain": "Pyric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "22"
+    },
+    "silhouette": "Long ground-going traveler with linked refractory soles",
+    "motion": "Its footfalls trace a heated pathway",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "solaris",
+    "name": "Solaris",
+    "domain": "Pyric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "22"
+    },
+    "silhouette": "Obsidian armoring wrapped around star-white seams",
+    "motion": "Captured radiance breathes between plate edges",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "pyro-aerid",
+    "name": "Pyro-Aerid",
+    "domain": "Pyric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "23"
+    },
+    "silhouette": "Intersecting lattices of heat and pressure",
+    "motion": "Orthogonal fronts cross, not a spinning fireball",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "fissure-mind",
+    "name": "Fissure-Mind",
+    "domain": "Pyric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "23"
+    },
+    "silhouette": "Only the dorsal segments show above the crust",
+    "motion": "A raised fold exposes successive intrusive plates",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "deluge-engine",
+    "name": "Deluge-Engine",
+    "domain": "Aqueous",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "26"
+    },
+    "silhouette": "Compressed-water serpent with visible internal pressure conduits",
+    "motion": "A directional pressure wave travels along the body",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "typhoon-weaver",
+    "name": "Typhoon-Weaver",
+    "domain": "Aqueous",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "27"
+    },
+    "silhouette": "Paired cyclone cores bound into a downward drill",
+    "motion": "Vortices wind about separate axes",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "abyssal-bloom",
+    "name": "Abyssal-Bloom",
+    "domain": "Aqueous",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "27"
+    },
+    "silhouette": "Armored deep-water bloom with crystal sensors",
+    "motion": "Sensor petals slowly test the dark",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "brine-scribe",
+    "name": "Brine-Scribe",
+    "domain": "Aqueous",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "28"
+    },
+    "silhouette": "Fluid titan with a shifting script-like current",
+    "motion": "Layered bands display diverted internal flow",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "sky-sea-slab",
+    "name": "Sky-Sea-Slab",
+    "domain": "Aqueous",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "28"
+    },
+    "silhouette": "Arc of suspended ocean tethered to a central anchor",
+    "motion": "A broad curved lower surface hangs over the support",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "aqueo-umbral",
+    "name": "Aqueo-Umbral",
+    "domain": "Aqueous",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "29"
+    },
+    "silhouette": "Cold descending flow around a black suction aperture",
+    "motion": "Folded ribbons curl into the central absence",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "micro-plankton",
+    "name": "Micro-Plankton",
+    "domain": "Aqueous",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "29"
+    },
+    "silhouette": "Cellular pinpoints across an eroded shallow pool",
+    "motion": "Localized colonies rise and settle",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "earthbinder",
+    "name": "Earthbinder",
+    "domain": "Telluric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "32",
+      "additionalPage": "33"
+    },
+    "silhouette": "Seated crust titan in volcanic and geologic forms",
+    "motion": "Layered rock posture: volcanic vents or geologic stillness",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "shift-lizard",
+    "name": "Shift-Lizard",
+    "domain": "Telluric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "33"
+    },
+    "silhouette": "Low fault-tracing lizard with a scored wake",
+    "motion": "A small localized tremor travels across the ground substrate",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "ore-seeker",
+    "name": "Ore-Seeker",
+    "domain": "Telluric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "34"
+    },
+    "silhouette": "Striding metallic titan surrounded by lifted nodules",
+    "motion": "Mineral fragments arc inward toward the dense body",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "deep-lung",
+    "name": "Deep-Lung",
+    "domain": "Telluric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "34"
+    },
+    "silhouette": "Deep buried vent organ with separate ducts",
+    "motion": "Pressure puffs move upward through a terrain cross-section",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "crag-maker",
+    "name": "Crag-Maker",
+    "domain": "Telluric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "35"
+    },
+    "silhouette": "Ground shear presented as rising jagged relief",
+    "motion": "One strata edge moves up relative to another",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "gravity-well",
+    "name": "Gravity-Well",
+    "domain": "Telluric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "35"
+    },
+    "silhouette": "Opaque dark mass cupped by compressed distortion paths",
+    "motion": "Layered orbits approach, stretch and recede around the mass",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "tellur-aeric",
+    "name": "Tellur-Aeric",
+    "domain": "Telluric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "36"
+    },
+    "silhouette": "Anchored feet beneath an occluding dust casing",
+    "motion": "Horizontal stock ribbons screen the buried silhouette",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "jet-driver",
+    "name": "Jet-Driver",
+    "domain": "Aeric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "39"
+    },
+    "silhouette": "Streamlined rib skeleton with lateral jets",
+    "motion": "Slender radiating paper jets trail the wing spars",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "sonic-skinner",
+    "name": "Sonic-Skinner",
+    "domain": "Aeric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "40"
+    },
+    "silhouette": "Small resonator surrounded by hard-edged wavefronts",
+    "motion": "Folding wave panels expose their amplitude progression",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "frost-breath",
+    "name": "Frost-Breath",
+    "domain": "Aeric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "40"
+    },
+    "silhouette": "Cold siphon under an upward spray of crystals",
+    "motion": "Frozen moisture forms above the collector",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "cumulus-binder",
+    "name": "Cumulus-Binder",
+    "domain": "Aeric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "41"
+    },
+    "silhouette": "Mechanical cloud-weaving frame and flat ceiling layers",
+    "motion": "Cloud stock draws and locks onto the frame",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "gale-lord",
+    "name": "Gale-Lord",
+    "domain": "Aeric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "41"
+    },
+    "silhouette": "A hidden nexus surrounded by wide planar hurricane blades",
+    "motion": "Outer plates drift more slowly than the inner cut spiral",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "signal-siphon",
+    "name": "Signal-Siphon",
+    "domain": "Aeric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "42"
+    },
+    "silhouette": "Opaque absorptive canopy above interrupted broadcast paths",
+    "motion": "Signal-paper paths terminate under the canopy",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "wind-shear",
+    "name": "Wind-Shear",
+    "domain": "Aeric",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "42"
+    },
+    "silhouette": "Low turbulence tunnels opening and narrowing side by side",
+    "motion": "Rapid small oscillations stay confined to the ducts",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "shadow-carver",
+    "name": "Shadow-Carver",
+    "domain": "Umbral",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "45"
+    },
+    "silhouette": "Void-shaped cut contour with violet refracted rim",
+    "motion": "The rim bends and the core reads as absence",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "echo-eater",
+    "name": "Echo-Eater",
+    "domain": "Umbral",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "46"
+    },
+    "silhouette": "Absorptive chamber with acoustic tracks that stop before its center",
+    "motion": "Short wave cards close toward the chamber",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "veil-stealer",
+    "name": "Veil-Stealer",
+    "domain": "Umbral",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "46"
+    },
+    "silhouette": "Cut-away aperture subtracting a star into misaligned blocks",
+    "motion": "Several sampled blocks shift outside the star contour",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "fear-monolith",
+    "name": "Fear-Monolith",
+    "domain": "Umbral",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "47"
+    },
+    "silhouette": "Tall nearly hidden obelisk and ambiguous cast form",
+    "motion": "A brief angular interruption plays across the shadow floor",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "chroma-drain",
+    "name": "Chroma-Drain",
+    "domain": "Umbral",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "47"
+    },
+    "silhouette": "Pigment wedges fading into a drained tonal relief",
+    "motion": "A shift along the border drains color into grey paper",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "void-glass",
+    "name": "Void-Glass",
+    "domain": "Umbral",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "48"
+    },
+    "silhouette": "Flat black fracture-faced mirror made from heavy cut stock",
+    "motion": "Incongruent reflected fragments glide subtly in the inset",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  },
+  {
+    "id": "null-specter",
+    "name": "Null-Specter",
+    "domain": "Umbral",
+    "source": {
+      "work": "Draxis Archive: Drakken Terraforming Compendium",
+      "page": "48"
+    },
+    "silhouette": "Low trace-shaped specter ringed by amplified noise",
+    "motion": "Small repetitive static ridges grow into a bounded field",
+    "historicalPlacement": "Formal study plate; not a documented combatant of this spread",
+    "legacyPlate": null,
+    "geometry": "editorial-sculpture",
+    "verification": "pending-independent-review"
+  }
+]

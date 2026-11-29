@@ -66,3 +66,9 @@ A source-complete page that feels like a conventional website, flat slideshow, g
 This user-approved experiential charter governs **future PALIMPSEST design decisions** once accepted into the active repository baseline. It supersedes incompatible *creative goals* in older proposals, including the abandoned obligation to build an experience titled "The Thickness of History." It does **not** delete earlier documents or supersede their factual canon locks, explicitly accepted source assets, record provenance, historical manuscript, or prior verified behavior.
 
 The current source may not yet comply in full. Capture disagreements as a bounded audit and user review; do not silently reframe the historical manuscript or erase earlier development evidence. Read the [recovery plan](PALIMPSEST_RECOVERY_PLAN.md) before implementing.
+
+## F06 formal study and wartime staging (2026-11-29)
+
+The book may teach formal Drakken types without claiming those specimens served in a particular campaign. Keep the F06 campaign plate and its factual text; a separate physical index tag opens a 35-strain reference study in the existing spindle. The five filing domains each contain seven named strains. Earthbinder has two reference forms and one identity; Genesis Egg and Mother are not part of this count. Where surviving canon describes an effect rather than anatomy, model the effect as an editorial paper specimen, without inventing in-universe anatomy. No encyclopedia layer by default and no in-character Drakken point of view.
+
+F05's left planetary stand and center/right production line are separate reading stations; independent axial rotation and the opaque, physically assembled ring must remain clear. F08's comparative broken ring is independent of opening the Gate. Ambient actors and paper fragments must read as marginal work, not a new Gate disaster. Keep the print and moving paper understandable before adding atmosphere.

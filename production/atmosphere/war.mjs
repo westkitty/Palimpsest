@@ -144,7 +144,15 @@ export function createWar(T, fx) {
       }
       anchors.push({pin,fiber});
     }
-    s.bind={flap,anchors};
+    // The upper climate ribbon occupied the heading’s leading letters at
+    // standard reading distance. Keep the original hinge and vertical curl;
+    // shorten the lateral reach of the attached stack toward its own terrain.
+    const climate=get(root,/^F06 climate stress · hinged archival paper band$/);
+    if(climate){
+      climate.position.x-=.09;
+      climate.scale.x*=.82;
+    }
+    s.bind={flap,anchors,climate};
   }
   function stepFray(s,root,ctx){
     if(!s.bind)findFray(s,root);
@@ -166,7 +174,7 @@ export function createWar(T, fx) {
       pin.rotation.set(.09*(i%2?1:-1),fiber.rotation.y*.82, -.04+bend*(.43+i*.035)+settling*.11);
       pin.scale.set(.52+.48*bend, .79+bend*.21, 1);
     }
-    s.group.userData.warAtmosphere={torn:s.torn,open:actual,fibres:actual>.21?s.bind.anchors.length*2:0,bend};
+    s.group.userData.warAtmosphere={torn:s.torn,open:actual,fibres:actual>.21?s.bind.anchors.length*2:0,bend,climateHeadingClearance:s.bind.climate?.scale.x??null};
   }
 
   function findRelief(s,root){

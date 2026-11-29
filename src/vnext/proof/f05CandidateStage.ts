@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { factoryStroke, makeFactoryFloor } from './f05FactoryFloor.ts';
 import type { FolioRuntimeState } from '../../types/atlas';
 import { bindF05Workers } from './f05FactoryChoreography';
+import { collectF05AuthoredPose, sampleF05AuthoredPose } from './f05MotionOwnership.mjs';
 
 const fps=24;
 const bFrames=[42,65,85,105,126];
@@ -33,6 +34,7 @@ export function makeF05CandidateStage(ready:()=>void,failed:()=>void) {
   let nativeFeedCursor:THREE.Object3D|undefined;
   const ringSurface:{mat:THREE.MeshStandardMaterial;base:number}[]=[];
   let frames=[20,42,132];
+  let authoredPose: ReturnType<typeof collectF05AuthoredPose>;
   let line:ReturnType<typeof makeFactoryFloor>|undefined;
   let shiftWorkers:ReturnType<typeof bindF05Workers>|undefined;
   const paperFilingLabels:THREE.Object3D[]=[];
@@ -62,6 +64,7 @@ export function makeF05CandidateStage(ready:()=>void,failed:()=>void) {
     asset.scale.set(.89,.96,1.035);
     asset.position.y=.07;
     mixer=new THREE.AnimationMixer(asset);
+    authoredPose=collectF05AuthoredPose(data.animations);
     for(const clip of data.animations){
       const slot=clip.name.slice(0,1) as Slot;
       if(!slots.includes(slot))continue;
@@ -104,7 +107,9 @@ export function makeF05CandidateStage(ready:()=>void,failed:()=>void) {
       }
     });
     if(!orbit||!green||!scarred||draxis.length!==2||inspectionBoards.length!==4||!nativeFeedCursor||markers.length!==8||controls.length!==3||
-      channels.A.length!==2||channels.B.length!==17||channels.C.length!==2||!ringSurface.length){
+      channels.A.length!==2||channels.B.length!==17||channels.C.length!==2||!ringSurface.length||
+      !authoredPose.has(orbit.name+".quaternion")||!authoredPose.has(nativeFeedCursor.name+".position")||
+      inspectionBoards.some(({node})=>!authoredPose.has(node.name+".quaternion"))){
       console.error('Incomplete F05 challenger',JSON.stringify({orbit:!!orbit,green:!!green,scarred:!!scarred,draxis:draxis.length,markers:markers.length,controls:controls.length,articulatedBoards:inspectionBoards.length,feedCursor:!!nativeFeedCursor,A:channels.A.length,B:channels.B.length,C:channels.C.length,ringSurface:ringSurface.length}));
       fail();return;
     }
@@ -134,6 +139,7 @@ export function makeF05CandidateStage(ready:()=>void,failed:()=>void) {
     // The baked hinges retain their individual A/B/C poses. Idle axes are local
     // to separate systems: independent axial planet turn versus orbital phase.
     green.rotation.y=scarred.rotation.y=reduced?0:clock*.49;
+    sampleF05AuthoredPose(authoredPose,orbit,"quaternion",frames[0],fps);
     orbit.rotateOnAxis(up,reduced?0:clock*.81);
     for(const {mat,base} of ringSurface)mat.roughness=reduced?base:base+.038*Math.sin(clock*1.65);
     // Blend on top of the real B tracks after the mixer samples them. The
@@ -142,6 +148,7 @@ export function makeF05CandidateStage(ready:()=>void,failed:()=>void) {
     const working=B.step>0&&!reduced&&rhythm;
     const stroke=(bay:number)=>working?factoryStroke(rhythm.phase,bay):0;
     inspectionBoards.forEach(({node,bay})=>{
+      sampleF05AuthoredPose(authoredPose,node,"quaternion",frames[1],fps);
       if(frames[1]>53+bay*20)node.rotateX(.086*stroke(bay));
     });
     draxis.forEach(({node,base,bay})=>{
@@ -152,7 +159,10 @@ export function makeF05CandidateStage(ready:()=>void,failed:()=>void) {
       node.rotateZ(idle.roll+(bay===1?-1:1)*.047*a);
     });
     const workerPerformance=factory?shiftWorkers?.(factory.snag,factory.age):undefined;
-    if(nativeFeedCursor)nativeFeedCursor.position.y+=.026*stroke(1.55);
+    if(nativeFeedCursor){
+      sampleF05AuthoredPose(authoredPose,nativeFeedCursor,"position",frames[1],fps);
+      nativeFeedCursor.position.y+=.026*stroke(1.55);
+    }
     for(const item of paperFilingLabels)item.visible=B.step===0;
     Object.assign(root.userData,{factory:factory?{...factory,workerPerformance}:undefined,ring:orbit.visible,step:markers.filter(m=>m.node.visible).length/2,record:frames[2]>=154,
       planetPhase:green.rotation.y,orbitalPhase:reduced?0:clock*.81,nativeLineFrame:frames[1]});

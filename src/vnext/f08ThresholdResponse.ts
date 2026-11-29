@@ -6,13 +6,13 @@ const v=(x:number,y:number,z:number)=>new THREE.Vector3(x,y,z);
 const choices=[
   // Scored foreground route between exact authored open gate and Marcel.
   // Z order stays in front of the antique comparator and the twenty-ring C leaf.
-  [-1.62,.435,.27,.20],[-1.18,.77,.30,.29],[-.69,1.09,.34,.33],
-  [-.15,1.345,.27,.32],[.39,1.49,.29,.27],[.91,1.53,.26,.25],[1.32,1.49,.22,.20],
+  [-1.62,.435,.16,.20],[-1.18,.77,.18,.23],[-.69,1.09,.19,.25],
+  [-.15,1.345,.165,.25],[.39,1.49,.17,.22],[.91,1.53,.15,.20],[1.32,1.49,.135,.18],
 ] as const;
 export function newF08ThresholdResponse(pageY:StockHeight,shoes:THREE.Group){
   const root=new THREE.Group();root.name='F08 seated score chain from circular Hookshot to Marcel';root.visible=false;
   const card=(color:number)=>new THREE.MeshStandardMaterial({color,roughness:.84,flatShading:true,side:THREE.DoubleSide});
-  const dark=card(0x2c3743),front=card(0x767a76),reverse=card(0x4c6269),score=card(0xb9a780),foot=card(0x353c43);
+  const front=card(0x767a76),reverse=card(0x4c6269),score=card(0xb9a780),foot=card(0x353c43);
   const light=(color:number)=>new THREE.MeshBasicMaterial({color,toneMapped:false,side:THREE.DoubleSide,
     transparent:true,opacity:0,depthWrite:false});
   const awake=(m:THREE.MeshBasicMaterial,n:number)=>{m.opacity=n;};
@@ -30,6 +30,8 @@ export function newF08ThresholdResponse(pageY:StockHeight,shoes:THREE.Group){
     pivot.rotation.y=Math.atan2(threshold[0]-x,threshold[1]-z);
     face(pivot,'Splayed scored glue foot',[v(-width*.54,.005,-.055),v(width*.55,.005,-.065),
       v(width*.54,.005,.11),v(-width*.51,.005,.10)],foot);
+    face(pivot,'F08 bronze pin across the response foot',[v(-width*.51,.015,-.041),
+      v(width*.51,.015,-.041),v(width*.51,.015,.014),v(-width*.51,.015,.014)],score);
     const hinge=new THREE.Group();hinge.name='F08 actual top edge leans, foot stays';pivot.add(hinge);
     const w=width;
     const a=v(-w*.49,0,0),b=v(w*.49,0,0),c=v(w*.42,h*.91,.029),d=v(-w*.46,h*.91,.026);
@@ -51,7 +53,8 @@ export function newF08ThresholdResponse(pageY:StockHeight,shoes:THREE.Group){
       v(px+dz*w/len,pageY(px)+y,pz-dx*w/len),v(x+dz*w/len,pageY(x)+y,z-dx*w/len),
       v(x-dz*w/len,pageY(x)+y,z+dx*w/len),v(px-dz*w/len,pageY(px)+y,pz+dx*w/len),
     ];
-    face(root,'Pressed stock join, physically part of the lower margin',lip(.041,.041),dark);
+    face(root,'F08 laminated threshold track',lip(.098,.041),foot);
+    face(root,'F08 contrasting central paper score',lip(.053,.043),reverse);
     const m=light(0x30bddb);
     const reflected=face(root,'Directional cyan paper-edge reflection',lip(.019,.044),m);reflected.renderOrder=3;
     return {reflected,m};

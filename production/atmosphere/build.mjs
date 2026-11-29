@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
+import {Script} from 'node:vm';
 import {createCommon} from './common.mjs';
 import {createEarly} from './early.mjs';
 import {createWar} from './war.mjs';
 import {createLate} from './late.mjs';
+import {patchF06Specimens} from './f06-specimen-patch.mjs';
+import {restoreWartimeFolios} from './restore-f05-f08.mjs';
 
 const pin='32644a1183e38b948889838edfb7ebe7b304be7ae69e366f1097d840d3c040bd';
 const url=k=>new URL(k,import.meta.url);
@@ -16,7 +19,7 @@ const mode=process.argv[4]==='pages';
 const packed=readFileSync(source);
 const buf=packed[0]===31&&packed[1]===139?gunzipSync(packed):packed;
 assert.equal(sha(buf),pin,'The input must be the exact reviewed 360-action Encore.');
-let html=buf.toString('utf8');
+let html=restoreWartimeFolios(buf.toString('utf8'));
 function patch(a,b){assert.equal(html.split(a).length,2,'Unbound release anchor '+a.slice(0,90));html=html.replace(a,()=>b);}
 const constructs='const palBGProof=new URLSearchParams(window.location.search).has("background-proof");';
 patch(constructs,constructs+`
@@ -54,15 +57,21 @@ function palAtmosphereStep(root,i,dt){
     nodes:root.children.filter(n=>n.name.startsWith("Atmosphere")).map(n=>n.name)});
 }
 `);
+patchF06Specimens(patch);
 const attach='RP&&(palBG.attach(_A,A),palLiving.mount(_A,A),palEncore.mount(_A,A)),P||(';
 patch(attach,'RP&&(palBG.attach(_A,A),palLiving.mount(_A,A),palEncore.mount(_A,A),palAtmosphereMount(_A,A)),P||(');
 const draw='(()=>{const cast=palCast.aroundDraw(_A,HA,C,dP,';
-patch(draw,'(()=>{palAtmosphereStep(_A,HA,C);const cast=palCast.aroundDraw(_A,HA,C,dP,');
+patch(draw,'(()=>{palFormalIndex.route(HA,MD==="open"&&!xP,eP,vA);palAtmosphereStep(_A,HA,C);const cast=palCast.aroundDraw(_A,HA,C,dP,');
 const wick='function dr(A){let P=gP(65,74,A);return{bead:gP(61.5,63.1,A)*(1-gP(65,71,A)),wet:P,strain:gP(67,76,A)*(1-.24*gP(78,95,A)),phase:A<62?"dry":A<65?"bead":A<73?"wicking":"stained"}}';
 patch(wick,'function dr(A){let P=gP(42.5,48.6,A);return{bead:gP(38.5,40.2,A)*(1-gP(42.5,47,A)),wet:P,strain:gP(43,49.2,A)*(1-.24*gP(78,95,A)),phase:A<39?"dry":A<42.5?"bead":A<48.6?"wicking":"stained"}}');
 patch('<title>PALIMPSEST — Twelve Living Folios</title>','<title>PALIMPSEST — Twelve Living Folios · Atmosphere</title>\n  <meta name="palimpsest-edition" content="paper-atmosphere-v1">');
 if(mode){
   patch('https://westkitty.github.io/Palimpsest/archive.html','./archive.html');
 }
+// Source compilation cannot validate the embedded Encore runtime; fail
+// before replacing the generated Pages artifact if any anchored edit breaks JS.
+const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+assert.equal(scripts.length,1,'Expected one inline compiled Living Book script');
+new Script(scripts[0][1],{filename:'compiled-folio-vnext.js'});
 writeFileSync(dest,html);
 console.log(sha(html)+'  '+dest);

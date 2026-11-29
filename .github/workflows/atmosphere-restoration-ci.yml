@@ -1,0 +1,40 @@
+name: PALIMPSEST Atmosphere restoration checks
+on:
+  push:
+    branches: [work/palimpsest-restoration-drakken, main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run build
+      - name: Structural wartime and navigation regressions
+        run: |
+          bun test tests/challenger-f05.test.mjs tests/challenger-f06-asset.test.mjs tests/challenger-f06-paper-cuts.test.mjs tests/choreography-f06-f07.test.mjs tests/draxis-figure-performance.test.mjs tests/challenger-f08.test.mjs tests/f08-traffic.test.mjs tests/physical-page-turn.test.mjs tests/living-twelve.test.mjs tests/atmosphere-wartime-restoration.test.mjs tests/atmosphere-f06-formal-geometry.test.mjs
+          node tests/folio-vnext-preview.test.cjs
+      - name: Chromium on the actual Pages artifact
+        run: |
+          npm install --prefix /tmp/palimpsest-atmosphere-ci --no-package-lock --ignore-scripts playwright
+          export PALIMPSEST_PLAYWRIGHT=/tmp/palimpsest-atmosphere-ci/node_modules/playwright
+          export PALIMPSEST_PLAYWRIGHT_MODULE="$PALIMPSEST_PLAYWRIGHT/index.mjs"
+          export PALIMPSEST_CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -x "$PALIMPSEST_CHROME_PATH"
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory dist >/tmp/pal-http.log 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill "$PREVIEW_PID" || true' EXIT
+          curl --fail --silent --show-error --retry-connrefused --retry 5 --retry-delay 1 http://127.0.0.1:4173/folio-vnext.html --output /dev/null
+          PALIMPSEST_STANDALONE="$PWD/dist/folio-vnext.html" node tests/browser-blender-release.cjs
+          node tests/browser-atmosphere-f06-persistence.mjs
+          node tests/browser-atmosphere-wartime-restoration.cjs
+          node tests/atmosphere-f06-formal-browser.mjs

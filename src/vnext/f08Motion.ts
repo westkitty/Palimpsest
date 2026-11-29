@@ -30,7 +30,7 @@ export function f08LeafTravel(progress:number):number[]{
 /** Directional A-only theatrical witness: folded stock reflects toward Marcel. */
 export function f08ThresholdCue(t:number,on:boolean,reduced=false){
   const lean=Array.from({length:7},(_,i)=>
-    ranged(1.35+i*.085,1.82+i*.110,t)*(1-ranged(2.25+i*.09,3.10+i*.035,t)*.42));
+    ranged(1.49+i*.065,1.82+i*.110,t)*(1-ranged(2.25+i*.09,3.10+i*.035,t)*.42));
   const head=!on?-1:Math.min(7,Math.max(-1,Math.floor((t-1.63)/.153)));
   const edge=(i:number,lag=0)=>{
     if(!on)return 0;
