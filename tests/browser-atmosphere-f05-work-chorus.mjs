@@ -33,12 +33,17 @@ try {
   };
   await reduced.goto(base+'&work-visibility-proof=1',{waitUntil:'domcontentloaded',timeout:60000});
   await ready(reduced,'living');
+  const record=reduced.locator('#f05-individual-record');
+  assert.equal(await record.getAttribute('hidden'),null);
+  assert.equal(await record.locator('summary').textContent(),'Before the Ring');
   await reduced.locator('#stage').focus();
   for(let step=1;step<=4;step++){
     await reduced.keyboard.press('b');
-    await reduced.waitForFunction(x=>JSON.parse(document.querySelector('#stage').dataset.f05CandidateState||'{}').step===x,step,{timeout:45000,polling:150});
+    await reduced.waitForFunction(x=>JSON.parse(document.querySelector('#stage').dataset.f05CandidateState||'{}').step===x&&document.querySelector('#f05-individual-record').dataset.stage===String(x),step,{timeout:45000,polling:150});
   }
   await ready(reduced,'bound');
+  assert.equal(await record.locator('summary').textContent(),'IV · What the Ring leaves out');
+  assert.match(await record.locator('p').textContent(),/not a witness account/);
   await reduced.close();
 
   const animated=await browser.newPage({...options,reducedMotion:'no-preference'});
@@ -47,9 +52,11 @@ try {
   for(const direction of [1,-1]){
     const sample=await animated.waitForFunction(direction=>{
       const p=JSON.parse(document.querySelector('#stage')?.dataset.atmosphereProof||'{}').layers?.[4];
-      return p?.mounted===35&&p.inCamera===35&&p.synchronized&&p.push*direction>.45?p.push:false;
+      return p?.mounted===35&&p.inCamera===35&&p.synchronized&&p.push*direction>.45?p:false;
     },direction,{timeout:90000,polling:140});
-    evidence['motion-'+direction]=await sample.jsonValue();
+    const sampled=await sample.jsonValue();
+    assert.equal(new Set(sampled.gestures.map(g=>JSON.stringify([g.yaw,g.scale,g.roll]))).size,35);
+    evidence['motion-'+direction]=sampled;
   }
   assert.deepEqual(errors,[]);
   if(proof)await writeFile(join(proof,'F05-chorus.json'),JSON.stringify(evidence,null,2)+'\n');

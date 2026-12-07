@@ -1,6 +1,6 @@
 // Formal reference stock is staged as an Administration teaching chorus,
 // not testimony that every formal strain served at Fallenstar Prime.
-export function createF05WorkChorus(T,geometry,roster) {
+export function createF05WorkChorus(T,geometry,roster,gesture) {
   const {Group,Mesh,Box,Standard,Vector3,Raycaster}=T;
   const marker=new Vector3();
   const owners=new WeakMap();
@@ -83,7 +83,7 @@ export function createF05WorkChorus(T,geometry,roster) {
         rig.mount.position.set(x+xOffsets[j]*(i===4?1.17:1),y,z+(j%2?.035:-.035));
         rig.mount.scale.setScalar(i===4?scale*.66:Math.min(.32,scale*.68));
         chorus.add(rig.mount);
-        figures.push({rig,spec,index:i,restYaw:i===4?.05:Math.sign(x)*-.13});
+        figures.push({rig,spec,index:i,slot:j,restYaw:i===4?.05:Math.sign(x)*-.13});
       }
     }
     owners.set(root,{chorus,figures,clock:0,triangles:figures.reduce((n,{rig})=>n+rig.triangles,0)});
@@ -96,14 +96,22 @@ export function createF05WorkChorus(T,geometry,roster) {
     const tempo=1.37; // All stock shares one push / release / lift count.
     const phase=ctx.reduced?0:state.clock*tempo%1;
     const push=ctx.reduced?0:Math.sin(phase*TAU);
-    const settle=ctx.reduced?0:Math.cos(phase*TAU);
+    const foundry=root.getObjectByName('F05 · Blender-authored crimson ring and inspection works');
+    const stage=foundry?.userData.sequence?.step??0;
+    const gestures=ctx.proof?[]:null;
     // The common beat is unmistakable, while every stock layer retains its
     // authored deformation. No free limbs, incremental Euler drift, or hops.
-    for(const {rig,restYaw,index} of figures){
-      rig.step(0,true);
-      rig.mount.rotation.y=restYaw+.22*push;
-      rig.mount.scale.y=rig.mount.scale.x*(1+.075*settle);
-      rig.model.children[0].rotation.y=(index%2?.12:.20)*push;
+    for(const {rig,spec,restYaw,index,slot} of figures){
+      const pose=gesture(slot,index,stage,phase,ctx.reduced);
+      // Keep individual geometry rooted. Authored movement is layered on
+      // the existing mount, and the whole figure remains on its paper foot.
+      // Use the continuous clock for authored inner motion, not a sawtooth.
+      const localTime=ctx.reduced?0:state.clock*tempo*1.8+pose.localTime-phase*1.8;
+      rig.step(localTime,ctx.reduced);
+      rig.mount.rotation.y=restYaw+pose.yaw;
+      rig.mount.rotation.z=pose.roll;
+      rig.mount.scale.y=rig.mount.scale.x*pose.scale;
+      if(gestures)gestures.push({id:spec.id,slot,domain:index,stage,...pose});
     }
     if(ctx.proof){
       const mounted=figures.filter(({rig})=>rig.mount.parent===state.chorus&&rig.mount.visible&&rig.model.visible);
@@ -119,8 +127,8 @@ export function createF05WorkChorus(T,geometry,roster) {
           state.auditPhase=phaseKey;
         }
       }
-      return {count:figures.length,mounted:mounted.length,inCamera:inside,distinct:new Set(mounted.map(v=>v.spec.id)).size,
-        triangles:state.triangles,synchronized:mounted.every(v=>Math.abs(v.rig.mount.rotation.y-v.restYaw-.22*push)<1e-8),
+      return {gestures,stage,count:figures.length,mounted:mounted.length,inCamera:inside,distinct:new Set(mounted.map(v=>v.spec.id)).size,
+        triangles:state.triangles,synchronized:mounted.every(v=>Math.abs(v.rig.mount.rotation.y-v.restYaw-gesture(v.slot,v.index,stage,phase,ctx.reduced).yaw)<1e-8),
         stations:titles,phase,push,auditPhase:state.auditPhase,occlusion:state.occlusion};
     }
   }

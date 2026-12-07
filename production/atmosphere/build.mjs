@@ -6,6 +6,7 @@ import {Script} from 'node:vm';
 import {createCommon} from './common.mjs';
 import {createEarly} from './early.mjs';
 import {createWar} from './war.mjs';
+import {f05IndividualRecord,f05SpecimenGesture,updateF05IndividualRecord} from './f05-individual-record.mjs';
 import {createF05WorkChorus} from './f05-work-chorus.mjs';
 import {createLate} from './late.mjs';
 import {patchF06Specimens} from './f06-specimen-patch.mjs';
@@ -24,6 +25,8 @@ assert.equal(sha(buf),pin,'The input must be the exact reviewed 360-action Encor
 let html=restoreWartimeFolios(buf.toString('utf8'));
 function patch(a,b){assert.equal(html.split(a).length,2,'Unbound release anchor '+a.slice(0,90));html=html.replace(a,()=>b);}
 restageF05(patch);
+const f05NoteAnchor='<p id="mechanism-status">Physical folds: closed</p>';
+patch(f05NoteAnchor,f05NoteAnchor+'<details id="f05-individual-record" hidden><summary>Before the Ring</summary><p></p><small>The 35 teaching figures illustrate different motions; their presence is not a record of deployment at Fallenstar Prime.</small></details>');
 const constructs='const palBGProof=new URLSearchParams(window.location.search).has("background-proof");';
 patch(constructs,constructs+`
 const palAirQuery=new URLSearchParams(window.location.search);
@@ -36,13 +39,17 @@ const palAirFx={
   clamp(x,a=0,b=1){return Math.min(b,Math.max(a,x));},
   smooth(a,b,x){x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);}
 };
-const palAir=[${[createCommon,createEarly,createWar,createLate].map(f=>'('+f.toString()+')(palAirT,palAirFx)').join(',')},(${createF05WorkChorus.toString()})(palAirT,palFormalGeometry,palFormalRoster)];
+const palAir=[${[createCommon,createEarly,createWar,createLate].map(f=>'('+f.toString()+')(palAirT,palAirFx)').join(',')},(${createF05WorkChorus.toString()})(palAirT,palFormalGeometry,palFormalRoster,(${f05SpecimenGesture.toString()}))];
+${updateF05IndividualRecord.toString()}
+const palF05IndividualEntries=${JSON.stringify(f05IndividualRecord)};
 const palAirClocks=new WeakMap();
 function palAtmosphereMount(root,i){
   palAirClocks.set(root,0);
   for(const module of palAir)module.mount(root,i);
 }
 function palAtmosphereStep(root,i,dt){
+  const phase=i===4?zD?.root?.userData?.sequence?.phase:undefined;
+  updateF05IndividualRecord(i,phase,palF05IndividualEntries);
   if(!palAirClocks.has(root))return;
   const t=palAirClocks.get(root)+(dP||document.hidden||xP||MD!=="open"?0:Math.max(0,dt));
   palAirClocks.set(root,t);
